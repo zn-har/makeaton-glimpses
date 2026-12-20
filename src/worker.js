@@ -156,12 +156,18 @@ async function original(env, u) {
   const known =
     u && (await env.DB.prepare('SELECT 1 FROM albums WHERE instr(body, ?) > 0').bind(`"u":${JSON.stringify(u)},`).first());
   if (!known) return new Response('Not found', { status: 404 });
-  // Capped at 4096 px: larger canvases fail on phones.
-  const file = await fetch(`${u}=w4096-h4096`);
+  // =d is the original file, full size and quality.
+  const file = await fetch(`${u}=d`);
   if (!file.ok) return new Response('Image unavailable', { status: 502 });
-  return new Response(file.body, {
-    headers: { 'content-type': file.headers.get('content-type'), 'x-content-type-options': 'nosniff' },
-  });
+  const headers = {
+    'content-type': file.headers.get('content-type'),
+    // A second download of the same photo comes from the browser cache.
+    'cache-control': 'public, max-age=86400',
+    'x-content-type-options': 'nosniff',
+  };
+  const length = file.headers.get('content-length');
+  if (length) headers['content-length'] = length;
+  return new Response(file.body, { headers });
 }
 
 async function image(env, id, size) {

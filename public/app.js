@@ -105,25 +105,51 @@ const step = (by) => { const i = openIndex(); if (i >= 0) openPhoto(i + by); };
 
 // Download ------------------------------------------------------------------
 
-async function watermarked(p) {
+// Reads the response piece by piece so the button can show how far along it is.
+async function readWithProgress(res, onPercent) {
+  const total = Number(res.headers.get('content-length'));
+  if (!total) return res.blob();
+  let got = 0;
+  const count = new TransformStream({
+    transform(chunk, controller) {
+      got += chunk.byteLength;
+      onPercent(Math.min(100, Math.round((got / total) * 100)));
+      controller.enqueue(chunk);
+    },
+  });
+  return new Response(res.body.pipeThrough(count)).blob();
+}
+
+async function watermarked(p, onPercent) {
   const res = await fetch(p.u ? `/original?u=${encodeURIComponent(p.u)}` : src(p, 'full'));
   if (!res.ok) throw new Error(res.status);
-  const photo = await createImageBitmap(await res.blob());
+  const photo = await createImageBitmap(await readWithProgress(res, onPercent));
   const logo = new Image();
   logo.src = 'assets/mat9logo.webp';
   await logo.decode();
-  const canvas = Object.assign(document.createElement('canvas'), { width: photo.width, height: photo.height });
+  // iPhones cannot make canvases above about 16.7 million pixels. Every device
+  // tries full size first and only one that fails gets a smaller copy.
+  const fit = Math.min(1, Math.sqrt(16_700_000 / (photo.width * photo.height)));
+  const blob = (await stamp(photo, logo, 1)) || (fit < 1 && (await stamp(photo, logo, fit)));
+  if (!blob) throw new Error('canvas too large');
+  return blob;
+}
+
+function stamp(photo, logo, scale) {
+  const canvas = Object.assign(document.createElement('canvas'), {
+    width: Math.floor(photo.width * scale),
+    height: Math.floor(photo.height * scale),
+  });
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(photo, 0, 0);
+  if (!ctx) return null;
+  ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
   // Bottom right corner, sized from the short side so portraits match landscapes.
-  const short = Math.min(photo.width, photo.height);
+  const short = Math.min(canvas.width, canvas.height);
   const width = short * 0.24;
   const height = (width * logo.naturalHeight) / logo.naturalWidth;
   const gap = short * 0.025;
-  ctx.drawImage(logo, photo.width - width - gap, photo.height - height - gap, width, height);
-  const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
-  if (!blob) throw new Error('canvas too large');
-  return blob;
+  ctx.drawImage(logo, canvas.width - width - gap, canvas.height - height - gap, width, height);
+  return new Promise((done) => canvas.toBlob(done, 'image/jpeg', 1));
 }
 
 async function download() {
@@ -133,7 +159,7 @@ async function download() {
   button.disabled = true;
   button.textContent = 'Preparing…';
   try {
-    const url = URL.createObjectURL(await watermarked(p));
+    const url = URL.createObjectURL(await watermarked(p, (n) => { button.textContent = n < 100 ? `Loading ${n}%` : 'Stamping…'; }));
     Object.assign(document.createElement('a'), { href: url, download: `makeaton-glimpse-${p.id.toString().slice(-8)}.jpg` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     button.textContent = 'Download';
