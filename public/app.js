@@ -117,7 +117,7 @@ async function watermarked(p) {
   ctx.drawImage(photo, 0, 0);
   // Bottom right corner, sized from the short side so portraits match landscapes.
   const short = Math.min(photo.width, photo.height);
-  const width = short * 0.3;
+  const width = short * 0.24;
   const height = (width * logo.naturalHeight) / logo.naturalWidth;
   const gap = short * 0.025;
   ctx.drawImage(logo, photo.width - width - gap, photo.height - height - gap, width, height);
