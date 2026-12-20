@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glimpses · Make-A-Ton 9.0</title>
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Live photos from the Make-A-Ton 9.0 final at CUSAT, Kochi.">
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Space+Grotesk:wght@400;500;700&family=Titan+One&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header class="hero">
+    <a class="hero__logo" href="https://www.makeaton.in/"><img src="assets/mat9logo.webp" alt="Make-A-Ton 9.0"></a>
+    <h1 class="display">Glimpses</h1>
+    <p class="hero__tag">Live from the 24-hour final · CUSAT, Kochi</p>
+    <a class="btn" href="?tv">TV mode</a>
+    <img class="hero__mascot" src="assets/mascot-red-cheer.svg" alt="">
+    <div class="mascot pet" id="pet" aria-hidden="true">
+      <img class="leg leg--far" src="assets/mascot-leg.svg" alt="">
+      <img class="leg leg--near" src="assets/mascot-leg.svg" alt="">
+      <img class="body" src="assets/mascot-red-pet.svg" alt="">
+      <svg class="body eyes" viewBox="0 0 242 325">
+        <g class="lid">
+          <ellipse cx="104" cy="129" rx="25.5" ry="31"/>
+          <path d="M99.6 100 94.4 91.3"/>
+          <ellipse class="white" cx="104" cy="129.3" rx="19.5" ry="25"/>
+          <ellipse class="pupil" cx="104" cy="129.3" rx="12" ry="18"/>
+        </g>
+        <g class="lid">
+          <ellipse cx="170.7" cy="132" rx="28" ry="33.2"/>
+          <path d="M175.5 101 181.2 91.6"/>
+          <ellipse class="white" cx="170.7" cy="132.3" rx="22" ry="27.2"/>
+          <ellipse class="pupil" cx="170.7" cy="132.3" rx="14" ry="20"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <div class="tape" aria-hidden="true"><div class="tape__track"></div></div>
+
+  <main>
+    <p class="status" id="status" role="status">Loading photos…</p>
+    <div class="wall" id="wall"></div>
+    <button class="btn more" id="more" hidden>Load more</button>
+  </main>
+
+  <div class="parade" aria-hidden="true">
+    <div class="mascot walker">
+      <img class="leg leg--far" src="assets/mascot-leg.svg" alt="">
+      <img class="leg leg--near" src="assets/mascot-leg.svg" alt="">
+      <img class="face" src="assets/mascot-cool-walker.png" alt="">
+    </div>
+  </div>
+
+  <footer>Make-A-Ton 9.0 · CUSAT × Odoo · <a href="admin">Manage albums</a></footer>
+
+  <dialog class="lightbox" id="lightbox">
+    <img id="lb-img" alt="" referrerpolicy="no-referrer">
+    <p id="lb-text"></p>
+    <div class="lightbox__bar">
+      <button class="btn" id="lb-prev" aria-label="Newer photo">←</button>
+      <button class="btn" id="lb-close">Close</button>
+      <button class="btn" id="lb-download">Download</button>
+      <button class="btn" id="lb-next" aria-label="Older photo">→</button>
+    </div>
+  </dialog>
+
+  <section class="tv" id="tv" hidden>
+    <img class="tv__logo" src="assets/mat9logo.webp" alt="Make-A-Ton 9.0">
+    <figure>
+      <img id="tv-img" alt="" referrerpolicy="no-referrer">
+      <figcaption id="tv-text">Waiting for the first photo…</figcaption>
+    </figure>
+    <a class="btn tv__back" href="./">← Back</a>
+    <img class="tv__mascot" src="assets/mascot-red-cheer.svg" alt="">
+    <p class="tv__url" id="tv-url"></p>
+  </section>
+</body>
+</html>

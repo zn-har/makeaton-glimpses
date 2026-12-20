@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://makeaton-glimpses.zenharmuhammed00.workers.dev/$1" }
+  ]
+}

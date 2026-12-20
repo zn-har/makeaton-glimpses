@@ -1,0 +1,16 @@
+{
+  "name": "makeaton-glimpses",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:local": "wrangler d1 execute glimpses --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute glimpses --remote --file=schema.sql",
+    "dev": "wrangler dev",
+    "mock": "node test/mock-telegram.js",
+    "test": "node test/e2e.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Albums · Make-A-Ton 9.0 Glimpses</title>
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Space+Grotesk:wght@400;500;700&family=Titan+One&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="admin.js" type="module"></script>
+</head>
+<body>
+  <main class="admin">
+    <a class="btn" href="./">← Back to wall</a>
+    <h1 class="display">Albums</h1>
+    <p class="status" id="message" role="status"></p>
+
+    <form class="panel" id="login">
+      <label>Password <input type="password" id="password" autocomplete="current-password" required></label>
+      <button class="btn">Open</button>
+    </form>
+
+    <div id="manage" hidden>
+      <ul class="albums" id="albums"></ul>
+      <form class="panel" id="add">
+        <label>Shared album link <input type="url" id="link" placeholder="https://photos.app.goo.gl/…" required></label>
+        <label>Name (optional) <input id="name" maxlength="80" placeholder="Day 2"></label>
+        <button class="btn">Add album</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+name = "makeaton-glimpses"
+main = "src/worker.js"
+compatibility_date = "2026-06-01"
+
+[assets]
+directory = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "glimpses"
+# Replace with the id printed by `npx wrangler d1 create glimpses`.
+database_id = "ed4d6f55-9f88-46db-abf2-441db08b2a4a"
