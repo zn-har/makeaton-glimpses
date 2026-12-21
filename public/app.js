@@ -56,7 +56,7 @@ function card(p) {
   img.referrerPolicy = 'no-referrer';
   img.width = p.width;
   img.height = p.height;
-  img.alt = p.caption || 'Hackathon photo';
+  img.alt = '';
   img.src = src(p, 'thumb');
   el.append(img);
   if (p.caption) el.append(Object.assign(document.createElement('span'), { textContent: p.caption }));
@@ -103,7 +103,7 @@ function openPhoto(index) {
   full.referrerPolicy = 'no-referrer';
   full.onload = () => { if (openId === p.id) img.src = full.src; };
   full.src = src(p, 'full');
-  img.alt = p.caption || 'Hackathon photo';
+  img.alt = '';
   $('lb-text').textContent = describe(p);
   $('lb-prev').disabled = index === 0;
   $('lb-next').disabled = index === photos.length - 1;
