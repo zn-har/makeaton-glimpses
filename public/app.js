@@ -124,18 +124,28 @@ async function watermarked(p, onPercent) {
   const res = await fetch(p.u ? `/original?u=${encodeURIComponent(p.u)}` : src(p, 'full'));
   if (!res.ok) throw new Error(res.status);
   const photo = await createImageBitmap(await readWithProgress(res, onPercent));
-  const logo = new Image();
-  logo.src = 'assets/mat9logo.webp';
-  await logo.decode();
+  const frame = await loadFrame(photo);
   // iPhones cannot make canvases above about 16.7 million pixels. Every device
   // tries full size first and only one that fails gets a smaller copy.
   const fit = Math.min(1, Math.sqrt(16_700_000 / (photo.width * photo.height)));
-  const blob = (await stamp(photo, logo, 1)) || (fit < 1 && (await stamp(photo, logo, fit)));
+  const blob = (await stamp(photo, frame, 1)) || (fit < 1 && (await stamp(photo, frame, fit)));
   if (!blob) throw new Error('canvas too large');
   return blob;
 }
 
-function stamp(photo, logo, scale) {
+// Frames come in 2:3 portrait and 3:2 landscape, each at two sizes; the
+// closer size keeps the artwork sharp without decoding more than needed.
+function loadFrame(photo) {
+  const landscape = photo.width >= photo.height;
+  const long = Math.max(photo.width, photo.height);
+  const big = long > 4968;
+  const name = landscape ? (big ? 'landscape-6000' : 'landscape-3936') : (big ? 'portrait-4000' : 'portrait-2624');
+  const img = new Image();
+  img.src = `assets/frame-${name}.webp`;
+  return img.decode().then(() => img);
+}
+
+function stamp(photo, frame, scale) {
   const canvas = Object.assign(document.createElement('canvas'), {
     width: Math.floor(photo.width * scale),
     height: Math.floor(photo.height * scale),
@@ -143,12 +153,14 @@ function stamp(photo, logo, scale) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
-  // Bottom right corner, sized from the short side so portraits match landscapes.
-  const short = Math.min(canvas.width, canvas.height);
-  const width = short * 0.24;
-  const height = (width * logo.naturalHeight) / logo.naturalWidth;
-  const gap = short * 0.025;
-  ctx.drawImage(logo, canvas.width - width - gap, canvas.height - height - gap, width, height);
+  // Scale the frame to the photo's width. Photos that are not exactly 2:3 get
+  // the frame's top half pinned to the top and bottom half to the bottom, so
+  // the logos and tape keep their shape instead of stretching.
+  const fw = frame.naturalWidth, fh = frame.naturalHeight;
+  const k = canvas.width / fw;
+  const half = fh / 2;
+  ctx.drawImage(frame, 0, 0, fw, half, 0, 0, canvas.width, half * k);
+  ctx.drawImage(frame, 0, half, fw, half, 0, canvas.height - half * k, canvas.width, half * k);
   return new Promise((done) => canvas.toBlob(done, 'image/jpeg', 1));
 }
 
