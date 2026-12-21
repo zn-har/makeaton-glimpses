@@ -277,7 +277,19 @@ if (tvMode) {
   $('tv-url').textContent = location.host;
   $('tv').addEventListener('click', () => document.documentElement.requestFullscreen?.());
 } else {
-  $('more').addEventListener('click', () => { shown += PAGE; render(); });
+  // The next page loads by itself when the "Load more" button comes near the
+  // screen; the button stays as a fallback.
+  const more = $('more');
+  const loadMore = () => { shown += PAGE; render(); };
+  more.addEventListener('click', loadMore);
+  const nearBottom = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting) || more.hidden) return;
+    loadMore();
+    // Observing again re-checks at once, so a page that still ends on screen keeps filling.
+    nearBottom.unobserve(more);
+    nearBottom.observe(more);
+  }, { rootMargin: '0px 0px 1200px 0px' });
+  nearBottom.observe(more);
   $('lb-close').addEventListener('click', () => $('lightbox').close());
   $('lb-download').addEventListener('click', download);
   $('lb-prev').addEventListener('click', () => step(-1));
