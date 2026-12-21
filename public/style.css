@@ -109,7 +109,7 @@ main { width: min(100% - 32px, 1240px); margin: 40px auto; text-align: center; }
 }
 .card:hover { rotate: 0deg; scale: 1.03; }
 /* No long-press save menu on phones, no dragging photos out: Download adds the frame. */
-.card img, #lb-img, #tv-img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.card img, .framed { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 .card img { width: 100%; height: auto; object-fit: cover; border: var(--line); border-radius: 8px; background: var(--pink); }
 .card span { display: block; padding: 8px 4px 2px; overflow-wrap: anywhere; }
 .card small { display: block; padding: 4px 4px 0; opacity: .65; }
@@ -127,7 +127,26 @@ footer { padding: 28px 16px; text-align: center; font: 400 .9rem var(--font-tape
   box-shadow: 10px 10px 0 var(--ink);
 }
 .lightbox::backdrop { background: rgba(12, 14, 15, .85); }
-.lightbox img { width: auto; height: 72vh; max-width: 100%; object-fit: contain; margin: 0 auto; border: var(--line); border-radius: 10px; }
+/* The frame sits over the photo as it does on a download: scaled to the photo's
+   width, top half pinned to the top and bottom half to the bottom. --ar is the
+   photo's width / height, set from app.js, so the box hugs the photo exactly. */
+.framed { position: relative; box-sizing: content-box; aspect-ratio: var(--ar, 1.5); margin: 0 auto; overflow: hidden; border: var(--line); border-radius: 10px; }
+.framed[hidden] { display: none; }
+.framed img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.framed::before, .framed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  pointer-events: none;
+  background: var(--frame) no-repeat 0 0 / 100% auto;
+}
+.framed::before { top: 0; }
+.framed::after { bottom: 0; background-position: 0 100%; }
+.framed.portrait { --frame: url(assets/frame-portrait-view.webp); }
+.framed.landscape { --frame: url(assets/frame-landscape-view.webp); }
+.lightbox .framed { width: min(calc(96vw - 30px), 1070px, calc(72vh * var(--ar, 1.5))); }
 .lightbox__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 
 .tv {
@@ -150,7 +169,7 @@ footer { padding: 28px 16px; text-align: center; font: 400 .9rem var(--font-tape
   box-shadow: 12px 12px 0 var(--ink);
   rotate: -.8deg;
 }
-.tv figure img { margin: 0 auto; max-width: 86vw; max-height: 72vh; border: var(--line); border-radius: 12px; }
+.tv .framed { width: min(86vw, calc(72vh * var(--ar, 1.5))); border-radius: 12px; }
 .tv figcaption { max-width: 80vw; padding-top: 1vh; font: 400 clamp(1rem, 2.4vw, 2rem) var(--font-tape); overflow-wrap: anywhere; }
 .tv__logo { position: absolute; top: 2vh; left: 2vw; width: clamp(110px, 16vw, 280px); }
 .tv__url { position: absolute; bottom: 1vh; right: 2vw; margin: 0; padding: 6px 14px; font: 400 1.1rem var(--font-tape); background: var(--tape); border: var(--line); border-radius: 999px; }

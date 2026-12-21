@@ -60,7 +60,7 @@
   <footer>Make-A-Ton 9.0 · CUSAT × Odoo · <a href="admin">Manage albums</a></footer>
 
   <dialog class="lightbox" id="lightbox">
-    <img id="lb-img" alt="" referrerpolicy="no-referrer">
+    <div class="framed" id="lb-frame"><img id="lb-img" alt="" referrerpolicy="no-referrer"></div>
     <p id="lb-text"></p>
     <div class="lightbox__bar">
       <button class="btn" id="lb-prev" aria-label="Newer photo">←</button>
@@ -73,7 +73,7 @@
   <section class="tv" id="tv" hidden>
     <img class="tv__logo" src="assets/mat9logo.webp" alt="Make-A-Ton 9.0">
     <figure>
-      <img id="tv-img" alt="" referrerpolicy="no-referrer">
+      <div class="framed" id="tv-frame" hidden><img id="tv-img" alt="" referrerpolicy="no-referrer"></div>
       <figcaption id="tv-text">Waiting for the first photo…</figcaption>
     </figure>
     <a class="btn tv__back" href="./">← Back</a>

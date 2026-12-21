@@ -13,6 +13,13 @@ const src = (p, size) => (p.u ? `${p.u}=w${size === 'thumb' ? 640 : 2048}` : `/i
 const time = (p) => new Date(p.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const credit = (p) => (p.u ? '' : [p.sender, time(p)].filter(Boolean).join(' · '));
 const describe = (p) => [p.caption, credit(p)].filter(Boolean).join(' — ');
+// Shapes a .framed box to the photo and picks the matching frame.
+function frameFor(box, p) {
+  box.style.setProperty('--ar', p.width / p.height);
+  box.classList.toggle('landscape', p.width >= p.height);
+  box.classList.toggle('portrait', p.width < p.height);
+  box.hidden = false;
+}
 
 async function refresh() {
   try {
@@ -91,6 +98,7 @@ function openPhoto(index) {
   img.src = src(p, 'thumb');
   img.width = p.width;
   img.height = p.height;
+  frameFor($('lb-frame'), p);
   const full = new Image();
   full.referrerPolicy = 'no-referrer';
   full.onload = () => { if (openId === p.id) img.src = full.src; };
@@ -222,6 +230,7 @@ function slide() {
   if (!p) {
     current = null;
     $('tv-img').removeAttribute('src');
+    $('tv-frame').hidden = true;
     $('tv-text').textContent = 'Waiting for the first photo…';
     return;
   }
@@ -232,6 +241,7 @@ function slide() {
   img.onload = () => {
     if (current !== p.id) return;
     $('tv-img').src = img.src;
+    frameFor($('tv-frame'), p);
     $('tv-text').textContent = describe(p);
   };
   img.src = src(p, 'full');
@@ -252,7 +262,7 @@ addEventListener('pointermove', (e) => {
 
 // "Save image as" and dragging would give the photo without its frame, so the
 // Download button is the way to save one. Devtools can still reach the file.
-const PHOTO = '.card img, #lb-img, #tv-img';
+const PHOTO = '.card img, .framed';
 for (const type of ['contextmenu', 'dragstart']) {
   document.addEventListener(type, (e) => { if (e.target.closest?.(PHOTO)) e.preventDefault(); });
 }
