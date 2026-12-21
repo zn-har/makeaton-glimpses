@@ -108,6 +108,8 @@ main { width: min(100% - 32px, 1240px); margin: 40px auto; text-align: center; }
   cursor: zoom-in;
 }
 .card:hover { rotate: 0deg; scale: 1.03; }
+/* No long-press save menu on phones, no dragging photos out: Download adds the frame. */
+.card img, #lb-img, #tv-img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 .card img { width: 100%; height: auto; object-fit: cover; border: var(--line); border-radius: 8px; background: var(--pink); }
 .card span { display: block; padding: 8px 4px 2px; overflow-wrap: anywhere; }
 .card small { display: block; padding: 4px 4px 0; opacity: .65; }

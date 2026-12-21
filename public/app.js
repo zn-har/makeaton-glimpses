@@ -248,6 +248,15 @@ addEventListener('pointermove', (e) => {
   pet.style.setProperty('--gy', clamp((e.clientY - box.y - box.height * 0.4) / 200));
 }, { passive: true });
 
+// Photos ----------------------------------------------------------------------
+
+// "Save image as" and dragging would give the photo without its frame, so the
+// Download button is the way to save one. Devtools can still reach the file.
+const PHOTO = '.card img, #lb-img, #tv-img';
+for (const type of ['contextmenu', 'dragstart']) {
+  document.addEventListener(type, (e) => { if (e.target.closest?.(PHOTO)) e.preventDefault(); });
+}
+
 // Start ---------------------------------------------------------------------
 
 const track = document.querySelector('.tape__track');
